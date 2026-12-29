@@ -4,17 +4,82 @@ let state={},stored=true,typing=0,complete=null,advance=null,scene=-1,timer,volu
 try{state=JSON.parse(localStorage.getItem(key))||{}}catch{stored=false}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{stored=false}}
 function init(){
- state.c??=0;state.i??=0
+ if(typeof state!=='object'||Array.isArray(state))state={}
+ if(!Number.isInteger(state.c)||!chapters[state.c])state.c=0
+ if(!Number.isInteger(state.i)||!chapters[state.c][2][state.i])state.i=0
+ const current=chapters[state.c][2][state.i][3]
+ if(!current)state.play=false
+ if(typeof state.level!=='number'||!(state.level>=0&&state.level<=100))delete state.level
+ for(const k of ['wins','log','replies'])if(!state[k]||typeof state[k]!=='object'||Array.isArray(state[k]))state[k]={}
+ if(!Array.isArray(state.path)||state.path.length>9||state.path.some(n=>!Number.isInteger(n)||n<0||n>4))state.path=[]
  state.replies||={};state.log||={};state.wins||={};state.best=Math.max(state.c,state.best||0)
  if(state.solved)state.wins.stars=true
  volume=!!state.sound
 }
 init()
+// Existing anne soundtrack, grouped by story events. Leave the bereavement chapter quiet.
+const tracks=[1,1,1,1,1,1,1,1,2,2,3,3,3,2,4,5,5,6,3,6,7,7,4,3,3,3,8,9,3,10,10,10,10,10,10,10,0,10]
+const music=new Audio()
+music.loop=true
+let track=0,unlocked=false
+function syncMusic(){
+ const n=main.classList.contains('cover')?1:tracks[state.c]
+ if(!unlocked||!state.music||!n||document.hidden){music.pause();return}
+ if(track!==n){track=n;music.src='assets/music/bgm_ch'+n+'.mp3'}
+ music.volume=(state.level??18)/100
+ if(music.paused)music.play().catch(err=>{
+ if(err.name!=='AbortError'&&track===n&&state.music){
+ const status=$('#audioStatus')
+ if(status)status.textContent='음악을 재생할 수 없어요. 음악 파일과 브라우저 설정을 확인해 주세요.'
+ }
+ })
+}
+document.addEventListener('visibilitychange',syncMusic)
+window.addEventListener('pagehide',()=>music.pause())
+window.addEventListener('pageshow',syncMusic)
+function unlock(){unlocked=true;syncMusic()}
+document.addEventListener('click',unlock,true)
+document.addEventListener('keydown',unlock,true)
+function settings(){
+ popup('읽기 설정');modal.className='preferences'
+ const row=el(modal,'div','switches')
+ function toggle(label,k,fn){
+ const b=button(row,'',()=>{state[k]=!state[k];save();refresh();fn()})
+ function refresh(){b.textContent=label+(state[k]?'　켜짐':'　꺼짐');b.setAttribute('aria-pressed',String(!!state[k]))}
+ refresh()
+ }
+ toggle('배경 음악','music',syncMusic)
+ toggle('효과음','sound',()=>{volume=state.sound;if(volume)beep(950)})
+ toggle('대사 한 번에 보기','fast',()=>{if(state.fast)complete?.()})
+ toggle('큰 글씨','large',applySize)
+ const label=el(modal,'label','level')
+ const caption=el(label,'span'),slider=el(label,'input')
+ slider.type='range';slider.min=0;slider.max=100;slider.value=state.level??18
+ function update(){caption.textContent='음악 크기　'+slider.value+'%'}
+ slider.oninput=()=>{state.level=Number(slider.value);save();update();syncMusic()}
+ update()
+ el(modal,'p','fine',music.error?'음악 파일을 열 수 없어요.':'37장 본문은 음악 없이 읽습니다.').id='audioStatus'
+ closeBtn()
+}
+function applySize(){document.documentElement.classList.toggle('largeBook',!!state.large)}
+applySize()
+
 function beep(freq=620){
- if(!volume)return
+ if(!volume||document.hidden||state.c===36&&freq===950)return
  try{
  audio||=new AudioContext()
  if(audio.state==='suspended')audio.resume()
+ // Adapt the page, selection and chime cues from anne/index.html.
+ const t0=audio.currentTime
+ function tone(f,delay,d,type='sine'){
+ const osc=audio.createOscillator(),gain=audio.createGain(),at=t0+delay
+ osc.type=type;osc.frequency.value=f
+ gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.026,at+.008);gain.gain.exponentialRampToValueAtTime(.0001,at+d)
+ osc.connect(gain);gain.connect(audio.destination);osc.start(at);osc.stop(at+d+.02)
+ }
+ if(freq===950)return [784,988,1175,1568].forEach((f,i)=>tone(f,i*.08,.35))
+ if(freq===523){tone(523,0,.15);return tone(784,.1,.25)}
+ if(freq===659){tone(659,0,.12,'triangle');return tone(988,.07,.18,'triangle')}
  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime
  o.frequency.value=freq;o.frequency.exponentialRampToValueAtTime(freq*.63,t+.08)
  g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.0001,t+.15)
@@ -25,7 +90,7 @@ function el(parent,tag,cls='',text=''){
  const n=document.createElement(tag);n.className=cls;n.textContent=text;parent.append(n);return n
 }
 function button(parent,text,fn,cls=''){
- const b=el(parent,'button',cls,text);b.onclick=()=>{beep();fn()};return b
+ const b=el(parent,'button',cls,text);b.onclick=()=>{if(!b.hasAttribute('aria-pressed')&&fn!==next&&!b.closest('.maze'))beep(b.closest('.replies,.zone')?659:620);fn()};return b
 }
 function clean(){
  stageBox.hidden=true
@@ -56,7 +121,7 @@ function backdrop(bg,side=''){
   if(prev)setTimeout(()=>prev.remove(),800)
  }
  art.classList.toggle('moonlit',bg===5&&[3,7,32,36,37,38].includes(state.c+1))
- art.dataset.side=side;art.dataset.bg=bg
+ syncMusic();art.dataset.side=side;art.dataset.bg=bg
  $('#wind').className=[0,1,6,12].includes(bg)?'':bg===9||bg===26?'snow':'still'
 }
 for(let i=0;i<22;i++){
@@ -67,7 +132,7 @@ function cover(){
  clean();main.className='cover';backdrop(0)
  page.innerHTML='<div class="intro"><small>ANNE OF GREEN GABLES</small><h1><em>빨강</em> 머리 앤</h1><p>길모퉁이 너머</p><nav></nav></div>'
  button($('nav'),state.started?(state.finished?'마지막 편지':'이어서 읽기　→'):'첫 장 펼치기　→',()=>state.finished?ending():render(),'primary')
- button($('nav'),'목차',contents)
+ button($('nav'),'목차',contents);button($('nav'),'설정',settings)
  el($('.intro'),'div','edition','원작 38장　❧　독서 그림책')
 }
 function popup(title){
@@ -144,7 +209,7 @@ function contents(){
  modal.className='contents'
  const tools=el(modal,'div','bookTools')
  button(tools,'나의 수첩　'+Object.keys(state.wins).length+' / '+Object.keys(tasks).length,notes)
- button(tools,'닫기',()=>modal.close())
+ button(tools,'설정',settings);button(tools,'닫기',()=>modal.close())
  const grid=el(modal,'div','toc')
  chapters.forEach(([title],i)=>{
  const b=button(grid,(i+1)+'　'+title,()=>{
@@ -154,9 +219,7 @@ function contents(){
  })
  el(modal,'p','fine',(stored?'진행 상황은 이 브라우저에 저장돼요.':'저장이 차단되어 창을 닫으면 기록이 사라져요.')+' 원하는 장을 고르면 그 장 처음부터 읽어요. ✓ 표시는 놀이를 마친 장이에요.')
  button(modal,'인물 수첩',album)
- button(modal,volume?'효과음 끄기':'효과음 켜기',()=>{state.sound=volume=!volume;save();beep();contents()})
- button(modal,state.fast?'천천히 쓰기':'대사 한 번에 보기',()=>{state.fast=!state.fast;save();contents()})
- button(modal,'새로 시작',()=>{popup('기록을 지우고 처음부터 읽을까요?');button(modal,'처음부터',()=>{modal.close();state={sound:volume};init();render()});closeBtn()})
+ button(modal,'새로 시작',()=>{popup('기록을 지우고 처음부터 읽을까요?');button(modal,'처음부터',()=>{modal.close();state={sound:volume,music:state.music,level:state.level,fast:state.fast,large:state.large};init();render()});closeBtn()})
  closeBtn()
 }
 $('#home').onclick=cover;$('#gallery').onclick=album;$('#menu').onclick=contents
@@ -258,7 +321,7 @@ function next(){
  state.reward=null
  if(state.i===chapters[state.c][2].length-1){
  if(state.c===chapters.length-1)return ending()
- state.c++;state.i=0
+ state.c++;state.i=0;if(state.c!==36)beep(523)
  }else state.i++
  state.play=false;render()
 }
@@ -318,7 +381,7 @@ document.addEventListener('keydown',e=>{
  }
 })
 function ending(){
- clean();state.finished=true;save();backdrop(12);main.className='ending'
+ clean();state.finished=true;state.play=false;save();main.className='ending';backdrop(12)
  const box=el(page,'article','letter')
  el(box,'small','','작품을 읽고 쓴 상상 편지　 ❧　 FIN')
  el(box,'h2','','역에서 기다리던 나에게')
@@ -406,6 +469,7 @@ function inspect(key){
  row.replaceChildren()
  if(room)button(row,'기억에 담기',()=>win(key,'이 방을 떠나게 된다면 눈의 여왕과 어떻게 작별하지?'),'primary')
  else for(const a of ['차','붉은 음료','케이크'])button(row,a+' 살펴보기',()=>{if(a==='붉은 음료')win(key,'마릴라가 찬장에서 익숙한 병을 찾아냈어요. “이런, 앤. 이 병이었니?”');else message.textContent='두 사람 중 다이애나만 세 잔 마신 걸 찾아보세요.'})
+ button(row,'건너뛰기',next,'skipInspect')
  }
  },'spot')
  b.style.left=x+'%';b.style.top=y+'%';b.setAttribute('aria-label',title)
@@ -418,7 +482,7 @@ function signal(){
  function send(){
  let k=0;row.replaceChildren()
  function pulse(){
- if(modal.open){timer=setTimeout(pulse,140);return}
+ if(modal.open||document.hidden){timer=setTimeout(pulse,140);return}
  light.classList.toggle('on',k%2===0&&k<10)
  if(k<10){if(k%2===0)beep(810);k++;timer=setTimeout(pulse,480);return}
  for(const word of ['거기 있니?','응','아니','어서 와!'])button(row,word,()=>{if(word==='어서 와!')win('signal','다섯 번! 중요한 소식이 있다는 뜻이에요. 마릴라가 허락한 시간은 딱 십 분, 앤은 눈길을 달렸어요.');else note.textContent='다섯 번 빛났어요. 약속표를 다시 볼까요?'})
@@ -460,11 +524,12 @@ function puzzle(){
  const nav=$('nav');nav.replaceChildren()
  if(path.length===9){state.solved=true;state.wins.stars=true;save();button(nav,'궁전 안을 들여다본다',()=>win('stars','하얀 꽃 사이에 달빛 궁전이 생겼어요. 그런데 저기, 발소리가 들리지 않나요?'),'primary');return}
  button(nav,'한 수 뒤로',()=>{path.pop();draw()})
- button(nav,'힌트',()=>{const sol=solve(path);if(sol){stars[sol[path.length]].classList.add('hint');msg.textContent='새로 빛난 별을 눌러 보세요.'}else msg.textContent='이 길로는 끝까지 갈 수 없어요. 한 수 뒤로 가 보세요.'})
+ button(nav,'힌트',()=>{stars.forEach(b=>b.classList.remove('hint'));const sol=solve(path);if(sol){stars[sol[path.length]].classList.add('hint');msg.textContent='새로 빛난 별을 눌러 보세요.'}else msg.textContent='이 길로는 끝까지 갈 수 없어요. 한 수 뒤로 가 보세요.'})
  button(nav,'다시',()=>{path.length=0;draw()})
  button(nav,'건너뛰기',next)
  }
  function visit(i){
+ if(path.length===9)return
  if(!options(path).includes(i)){msg.textContent='아직 지나지 않은 점선을 따라가세요.';return}
  path.push(i);draw()
  }

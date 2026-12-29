@@ -34,3 +34,47 @@ dialog.contents{width:min(95vw,1050px)}
 #art.moonlit:after{content:"";position:absolute;inset:0;background:linear-gradient(140deg,#213e7955,#26174020);pointer-events:none}
 .replies button:not(.prev){font-size:.92em;padding:.65em 1em}
 @media(max-width:520px){.replies button:not(.prev){font-size:.85em;padding:.7em .55em}}
+
+@font-face{font-family:Dodum;src:url(../assets/fonts/gowun-dodum-korean-400-normal.woff2);font-display:swap}
+@font-face{font-family:Dodum;src:url(../assets/fonts/gowun-dodum-latin-400-normal.woff2);unicode-range:U+0000-00FF;font-display:swap}
+button,.desc,.feedback,.ribbon,.fine,.level,.clue,.note,.edition{font-family:Dodum,sans-serif;font-weight:400;line-height:1.48}
+.speech p{line-height:1.68;color:#23372e;letter-spacing:.005em;text-wrap:pretty}
+.speech .speaker,h1,h2{font-weight:400}
+.speech button,.activity button{min-height:2.55em}
+.zone .maze button{min-height:0}
+.intro nav{gap:.55em}.intro nav .primary{flex-basis:72%}
+.intro .edition{margin-top:1.3em}
+.preferences{width:min(94vw,29em)}
+.switches{display:grid;grid-template-columns:1fr 1fr;gap:.4em}
+.switches button{padding:.8em .45em;border-radius:.65em;margin:0}
+.switches button[aria-pressed=true]{color:#fffae8;background:#285342;outline:none}
+.switches button:focus-visible{outline:3px solid #c76827}
+.level{display:flex;gap:.6em;justify-content:center;align-items:center;margin-top:1.2em;font-size:.92em}
+.level input{width:52%;accent-color:#285342}
+.letter nav{position:sticky;bottom:-.8em;background:#fff4df;padding:.4em 0}
+.largeBook .reading #page .speech p{font-size:1.23em;min-height:0}
+.largeBook .english{font-size:1.28em}
+.largeBook .desc,.largeBook .feedback{font-size:1.12em}
+@media(orientation:portrait){
+ .reading #page .speech{top:55%;padding-top:1.45em}
+ .reading #page .speech p{font-size:max(16px,1.02em);min-height:4.5em}
+ .largeBook .reading #page .speech{top:49%}
+ .largeBook .reading #page .speech p{font-size:1.22em;min-height:0}
+ .reading #page .speech{max-height:43%;overflow:visible}
+ .reading #page .speech p{max-height:calc(43dvh - 6.5rem);overflow-y:auto}
+ .largeBook .reading #page .speech{max-height:49%}
+ .largeBook .reading #page .speech p{max-height:calc(49dvh - 7rem)}
+ .inspectNav button{font-size:12px;padding:.55em .65em}
+ .playing:has(.spot) .inspectNav{top:calc(108% + 90px)!important}
+}
+@media(max-width:370px){header{gap:4px;padding:2%}header button{padding:.65em .54em}.speech button{padding:.6em .75em}.reading #page .speech{top:50%}.intro .edition{margin-top:.6em}}
+@media(orientation:landscape) and (max-height:550px){
+ .intro nav .primary{flex-basis:auto}.intro button{font-size:.96em;padding:.55em .88em}
+ .intro p,.intro .edition{margin:.45em 0}
+ .letter{width:84%;top:56%;max-height:80%}
+ .letter nav{bottom:-.65em}
+ .activity button{min-height:0}
+ .largeBook .reading #page .speech p{font-size:1.13em;max-height:34vh;overflow:auto}
+ .reading #page .speech p{line-height:1.5}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}

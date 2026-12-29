@@ -126,6 +126,7 @@ function activity(key){
  }else if(kind==='river'){
  const grid=el(zone,'div','river')
  let x=1,y=0
+ const history=[]
  const routes=['.....','#..##','##..#','###..','##..#','..###','.#...']
  function draw(){
  grid.replaceChildren()
@@ -133,11 +134,12 @@ function activity(key){
  }
  function steer(dx){
  if(routes[y+1][x+dx]!=='.'||y===5&&x+dx!==0){tell('갈 수 없는 곳이에요. 물결을 따라 금빛 별로 가세요.');return}
- x+=dx;y++;tell('');if(y===6)done();else draw()
+ history.push(x);x+=dx;y++;tell('');if(y===6)done();else draw()
  }
  draw();tell('아래로 한 줄씩 이동해요. 바위를 피하세요.')
  for(const [i,s] of ['↙ 왼쪽','↓ 직진','↘ 오른쪽'].entries())pick(s,()=>steer(i-1))
- pick('처음 위치',()=>{x=1;y=0;draw();tell('')})
+ pick('한 칸 뒤로',()=>{if(history.length){x=history.pop();y--;draw();tell('')}})
+ pick('처음 위치',()=>{history.length=0;x=1;y=0;draw();tell('')})
  hint(()=>tell('첫 두 번은 오른쪽, 한 번 직진한 뒤 왼쪽으로 가세요.'))
  }else if(kind==='rhythm'){
  const bar=el(zone,'div','meter'),dot=el(bar,'i')
