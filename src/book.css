@@ -1,0 +1,52 @@
+@font-face{font-family:Gowun;src:url(../assets/fonts/gowun-batang-korean-700-normal.woff2)}
+@font-face{font-family:Gowun;src:url(../assets/fonts/gowun-batang-latin-700-normal.woff2);unicode-range:U+0000-00FF}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:#202e2a;display:grid;place-items:center;color:#253e34;font:clamp(15px,1.55vw,27px)/1.65 Gowun,serif;word-break:keep-all}
+main{width:min(100vw,190dvh);aspect-ratio:16/9;max-height:100dvh;position:relative;overflow:hidden;isolation:isolate;background:#fbefd8;container-type:inline-size}
+#art,#wind,#page,header{position:absolute;inset:0}
+#art{background-size:100% 100%;transition:filter .8s}
+#wind{pointer-events:none;overflow:hidden;z-index:1}
+#wind i{position:absolute;top:-8%;background:linear-gradient(30deg,#f5b6a1,#fffbee);width:.75cqw;height:1.12cqw;border-radius:90% 15% 80% 22%;animation:fall 12s linear infinite}
+@keyframes fall{to{transform:translate(-30cqw,70cqw) rotate(560deg)}}
+header{z-index:4;bottom:auto;display:flex;justify-content:space-between;padding:2%;pointer-events:none}
+button{font:inherit;font-size:max(13px,.83em);cursor:pointer;border-radius:3em;border:1px solid #b89560;background:#fff6e2;color:#284236;padding:.52em 1.2em;box-shadow:0 3px 10px #49311324;transition:translate .2s}
+button:hover{translate:0 -2px}
+button:focus-visible{outline:3px solid #da7847;outline-offset:3px}
+header button{pointer-events:auto}
+.cover #home{visibility:hidden}
+#page{z-index:2}
+.cover #page{background:linear-gradient(90deg,#fff2dbee 0%,#fff4dfc9 30%,transparent 58%)}
+.intro,.card{position:absolute;top:52%;left:5%;transform:translateY(-50%);width:42%;text-align:center}
+.intro{left:3%}
+small{font:600 .67em Georgia,serif;letter-spacing:.22em;color:#95542e}
+h1{font-size:6.3cqw;letter-spacing:-.08em;line-height:1.2;margin:.2em 0}
+em{color:#ac4529;font-style:normal}
+h2{margin:0 0 .4em;font-size:1.42em}
+.intro p{letter-spacing:.22em;font-size:1.12em;margin:0 0 2em}
+.primary{color:#fff5d9;background:#234a3b;box-shadow:0 0 0 2px #234a3b,0 5px 18px #28181242;border:1px solid #e5bc77;padding:.65em 1.55em}
+.intro button{font-size:1em}
+.card,dialog{padding:2em 1.6em;background:linear-gradient(130deg,#fffaedfa,#fff0d5f7);border-radius:12px;border:1px solid #b79868;box-shadow:0 0 0 4px #fff7e1,0 12px 32px #33211444}
+.card p{margin:.8em 0 1.2em;white-space:pre-line}
+nav{display:flex;justify-content:center;gap:.65em;flex-wrap:wrap}
+dialog{width:min(92%,1150px);color:inherit;text-align:center;max-height:90dvh}
+dialog::backdrop{background:#10231ec9}
+
+
+
+[aria-pressed=true]{outline:3px solid #385940}
+.night #art{filter:brightness(.57) saturate(.65)}
+.night #page{background:linear-gradient(90deg,#101f40f5,#212649b8 52%,#29327545);color:#fff4cf}
+.puzzle{position:absolute;left:4%;top:14%;width:50%;text-align:center}
+.puzzle p{font-size:.86em;margin:.2em 0}
+.board{position:relative;width:85%;margin:auto;aspect-ratio:1.45;touch-action:none}
+svg{width:100%;height:100%;display:block}
+line{stroke:#fff4cc8c;stroke-dasharray:2 2;stroke-width:.5}
+line.on{stroke:#ffdf77;stroke-dasharray:none;stroke-width:1;filter:drop-shadow(0 0 1px #ffde76)}
+.star{position:absolute;transform:translate(-50%,-50%);width:clamp(34px,4cqw,78px);aspect-ratio:1;padding:0;background:#1f2842;color:#fff0aa;border:1px solid #ffe598;box-shadow:0 0 14px #ffe48566;font-size:1.24em}
+.star:hover{translate:none}
+.star.active,.star.hint{background:#fffad7;color:#ae612c;box-shadow:0 0 22px #ffe691}
+#msg{min-height:1.9em}
+@media(max-height:550px) and (orientation:landscape){body{font-size:14px}.card{padding:1em;width:48%;left:3%;top:55%}.puzzle{top:11%;left:8%}.board{width:71%}button{padding:.38em .83em}.puzzle h2{font-size:1em;margin:0}.puzzle nav{gap:.3em}.intro p{margin-bottom:1em}}
+@media(orientation:portrait){main{width:100%;height:100dvh;aspect-ratio:auto;overflow:auto}#art{height:57%;background-size:cover;background-position:84% center}#page,.cover #page{top:42%;background:linear-gradient(transparent,#fff0d6 26%);min-height:360px}.intro,.card{width:88%;left:6%;top:55%}.card{padding:1.3em}h1{font-size:12cqw}.puzzle{width:96%;left:2%;top:6%}.board{width:min(75%,38dvh)}.night #page{background:#152140;top:36%;min-height:400px}dialog{padding:1em}}
+@media(prefers-reduced-motion:reduce){#wind{display:none}*{transition:none!important}}
+dialog{padding:.65em;width:fit-content;max-height:96dvh;max-width:96vw}dialog img{display:block;width:min(86vw,111dvh,1400px);height:auto;margin:0 auto .5em;border-radius:6px}

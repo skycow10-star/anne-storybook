@@ -1,0 +1,9 @@
+*.zip
+archive/
+design/*
+!design/anne-final.png
+assets/backgrounds/b.png
+assets/backgrounds/b2.png
+.DS_Store
+Thumbs.db
+.env*
